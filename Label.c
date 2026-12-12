@@ -1,5 +1,6 @@
 #include "Label.h"
 #include "View.h"
+#include <stdio.h>
 #include <stdlib.h>
 
 static Size fitting_size(float width, float height) {
@@ -13,8 +14,8 @@ Label *label_init(char *name, char *text) {
 	if (!label) { return NULL; }
 
 	label->text = text;
-	label->base = view_init(name);
-	label->base->sizing_rule_horizontal = SIZING_RULE_FIXED;
-	label->base->fitting_size = fitting_size;
+	view_init(&label->base, name);
+	label->base.sizing_rule_horizontal = SIZING_RULE_FIT;
+	label->base.fitting_size = fitting_size;
 	return label;
 }

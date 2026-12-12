@@ -1,10 +1,10 @@
 #include "View.h"
 #include "math.h"
 #include <float.h>
+#include <stdio.h>
 #include <stdlib.h>
 
-
-View *view_init(char *name) {
+View *view_create(char *name) {
 	View *view = calloc(1, sizeof(View));
 	if (!view) { return NULL; }
 	view->name = name;
@@ -13,6 +13,15 @@ View *view_init(char *name) {
 	view->width  = 0;
 	view->height = 0;
 	return view;
+}
+
+void view_init(View *view, char *name) {
+	if (!view) { return; }
+	view->name = name;
+	view->x      = 0;
+	view->y      = 0;
+	view->width  = 0;
+	view->height = 0;
 }
 
 // 0.  make sure it's parent must be `self`.
@@ -166,6 +175,7 @@ void view_fit_to_size(View *view) {
 		}
 	} else if (view->fitting_size){
 
+		printf("Fitting size called.");
 		Size view_size = view->fitting_size(FLT_MAX, FLT_MAX);
 		content_width += view_size.width;
 	}

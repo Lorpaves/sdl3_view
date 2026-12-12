@@ -2,7 +2,7 @@
 #include "View.h"
 
 typedef struct Label {
-	View* base;
+	View base;
 	char *text;
 
 } Label ;

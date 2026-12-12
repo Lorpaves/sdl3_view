@@ -2,7 +2,7 @@
 
 #include <stdio.h>
 #define AS_VIEW(ptr) __builtin_choose_expr( \
-		__builtin_types_compatible_p(typedef(ptr), View*), \
+		__builtin_types_compatible_p(typeof(ptr), View*), \
 		(ptr), \
 		(&(ptr)->base) \
 		)
@@ -56,7 +56,8 @@ typedef struct View {
 
 } View;
 
-View *view_init(char *name);
+View *view_create(char *name);
+void view_init(View* view, char *name);
 void view_remove_subview(View *self, View *subview);
 void view_add_subview(View *self, View *subview);
 void view_insert_subview_left(View *self,  View *subview, View *target_view);
