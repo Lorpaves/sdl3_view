@@ -1,4 +1,3 @@
-#include <_stdio.h>
 #include <stdio.h>
 #include "View.h"
 
@@ -45,7 +44,7 @@ void print_subviews(View *view, int indent) {
 				}
 			}
 		}
-		printf("%s", current->name);
+		printf("%s (x: %.2f, y: %.2f, width: %.2f, height: %.2f), min width: %.2f, actual min width: %.2f", current->name, current->x, current->y, current->width, current->height, current->min_width, current->actual_min_width);
 		printf("\n");
 		if (current->first_child != NULL) {
 			print_subviews(current->first_child, indent + 4);
@@ -173,9 +172,13 @@ View *init_root_view() {
 
 		return root_view;
 }
+
+
 int main(int argc, char **argv) {
-	root_view = init_root_view();
-	// root_view = view_init("Root");
+	// root_view = init_root_view();
+	root_view = view_init("Root");
+
+	
 	//
 	//
 	// View *file_menu = view_init("File Menu");

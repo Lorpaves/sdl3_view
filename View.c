@@ -1,10 +1,17 @@
 #include "View.h"
+#include "math.h"
+#include <float.h>
 #include <stdlib.h>
+
 
 View *view_init(char *name) {
 	View *view = calloc(1, sizeof(View));
 	if (!view) { return NULL; }
 	view->name = name;
+	view->x      = 0;
+	view->y      = 0;
+	view->width  = 0;
+	view->height = 0;
 	return view;
 }
 
@@ -86,6 +93,7 @@ void view_insert_subview_left(View *self,  View *subview, View *target_view) {
 	subview->parent = self;
 }
 
+
 void view_insert_subview_right(View *self, View *subview, View* target_view) {
  if (!self || !subview || !target_view) { return; }
 
@@ -106,3 +114,74 @@ void view_insert_subview_right(View *self, View *subview, View* target_view) {
  subview->parent = self;
 }
 
+static int get_subviews_count(View *view) {
+	View *current = view->first_child;
+	if (!current) { return 0; }
+	int num_of_subviews = 1;
+	while (current) {
+		num_of_subviews += 1;
+		current = current->next_sibling;
+	}
+	return num_of_subviews;
+}
+
+void view_fit_to_size(View *view) {
+	View *current = view->first_child;
+	while (current != NULL) {
+		view_fit_to_size(current);
+		current = current->next_sibling;
+	}
+	if (view->sizing_rule_horizontal == SIZING_RULE_FIXED) {
+		view->actual_min_width = view->width;
+		return;
+	}
+
+
+	float content_width = 0;
+	float content_min_width = 0; 
+
+	View *subview= view->first_child;
+	int child_count;
+	if (subview) {
+		switch (view->axis) {
+			case AXIS_HORIZONTAL: 
+				child_count = 0;
+				while (subview) {
+					content_width += subview->width;
+					content_min_width += subview->actual_min_width;
+					child_count += 1;
+					subview = subview->next_sibling;
+				}
+				float spacing_width =  ((float)(child_count - 1) * view->spacing);
+				content_width += spacing_width;
+				content_min_width += spacing_width;
+				break;
+			case AXIS_VERTICAL:
+				while (subview) {
+					content_width = maxf(subview->width, content_width);
+					content_min_width = maxf(subview->actual_min_width, content_min_width);
+					subview = subview->next_sibling;
+				}
+				break;
+		}
+	} else if (view->fitting_size){
+
+		Size view_size = view->fitting_size(FLT_MAX, FLT_MAX);
+		content_width += view_size.width;
+	}
+
+	float padding_horizontal = view->padding.left + view->padding.right;
+	content_width += padding_horizontal;
+	content_min_width += padding_horizontal;
+	view->actual_min_width = maxf(view->min_width, content_min_width);
+	view->width = maxf(view->actual_min_width, content_width);
+	if (view->max_width> 0) {
+		view->width = minf(view->width, view->max_width);
+	}
+}
+
+
+void view_layout(View *view) {
+	// 1. calculate each view's fitting size and add to the parent.
+	
+}
