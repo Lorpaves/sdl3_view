@@ -1,6 +1,9 @@
 #include "View.h"
 #include "math.h"
+#include <cmath>
+#include <cstddef>
 #include <float.h>
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -102,7 +105,6 @@ void view_insert_subview_left(View *self,  View *subview, View *target_view) {
 	subview->parent = self;
 }
 
-
 void view_insert_subview_right(View *self, View *subview, View* target_view) {
  if (!self || !subview || !target_view) { return; }
 
@@ -134,10 +136,10 @@ static int get_subviews_count(View *view) {
 	return num_of_subviews;
 }
 
-void view_fit_to_size(View *view) {
+static void view_fit_width(View *view) {
 	View *current = view->first_child;
 	while (current != NULL) {
-		view_fit_to_size(current);
+		view_fit_width(current);
 		current = current->next_sibling;
 	}
 	if (view->sizing_rule_horizontal == SIZING_RULE_FIXED) {
@@ -174,8 +176,6 @@ void view_fit_to_size(View *view) {
 				break;
 		}
 	} else if (view->fitting_size){
-
-		printf("Fitting size called.");
 		Size view_size = view->fitting_size(FLT_MAX, FLT_MAX);
 		content_width += view_size.width;
 	}
@@ -190,8 +190,87 @@ void view_fit_to_size(View *view) {
 	}
 }
 
+static void view_grow(View *view) {
+	if (view == NULL) { return; }
+
+	switch (view->axis) {
+		case AXIS_HORIZONTAL:
+			{
+				// 1. get current view's available width 
+				float available_width = view->width - view->padding.left - view->padding.right;
+
+				View *subview = view->first_child;
+				int subviews_count = 0;
+				while (subview != NULL) {
+					available_width -= subview->width;
+					subviews_count += 1;
+					subview = subview->next_sibling;
+				}
+				available_width -= (view->spacing * maxf(0,(float)(subviews_count - 1)));
+
+				// 2. find subview to grow width
+
+				
+				while (available_width > 0.01f) {
+				
+					View *current = view->first_child;
+					float min_subview_width = FLT_MAX;
+					float sec_min_subview_width = FLT_MAX;
+					int smallest_count = 0;
+					while (current != NULL) {
+						float w = current->width;
+						if (current->sizing_rule_horizontal == SIZING_RULE_GROW && (current->max_width == 0 || w < current->max_width - 0.01f)) {
+							if (w < min_subview_width - 0.01f) {
+								sec_min_subview_width = min_subview_width;
+								min_subview_width = w;
+								smallest_count = 1;
+							} else if (w > min_subview_width + 0.01f && w < sec_min_subview_width) {
+								sec_min_subview_width = w;
+							} else if (fabsf(w - min_subview_width) <= 0.01f) {
+								smallest_count += 1;
+							}
+						}
+						current = current->next_sibling;
+					}
+
+					if (smallest_count == 0) { break; }
+					float w_add = available_width / (float)smallest_count;
+					if (sec_min_subview_width != FLT_MAX) {
+						w_add = minf(w_add, sec_min_subview_width - min_subview_width);
+					} 
+					current = view->first_child;
+					if (smallest_count > 0) {
+						while (current != NULL) {
+							float w = current->width;
+							if (current->sizing_rule_horizontal == SIZING_RULE_GROW && (current->max_width == 0 || w < current->max_width - 0.01f)) {
+								// find smalletst view and make it to the second smalletst
+								// if we don't find the second smallets, wo just add to the avaliable space which is diveded to smallest_count
+								if (fabsf(w - min_subview_width) <= 0.01f) {
+									float actual_add = w_add;
+									if (current->max_width > 0) {
+										// make sure the grow view can't be larger than it's max width if it has.
+										actual_add = minf(actual_add, current->max_width - w);
+									}
+									current->width += actual_add;
+									available_width -= actual_add;
+								}
+							}
+							current = current->next_sibling;
+						}
+					}
+				}
+
+			}
+		break;
+		case AXIS_VERTICAL:
+			break;
+	}
+
+
+}
 
 void view_layout(View *view) {
 	// 1. calculate each view's fitting size and add to the parent.
+	view_fit_width(view);
 	
 }

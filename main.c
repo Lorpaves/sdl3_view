@@ -47,7 +47,7 @@ int main(int argc, char **argv) {
 	//
 	//
 
-	view_fit_to_size(root_view);
+	view_layout(root_view);
 	print_subviews(root_view, 0);
 	printf("-------------------------------------\n");
 	// print_subviews(root_view, 0);
@@ -63,7 +63,7 @@ int main(int argc, char **argv) {
 	root_view->axis = AXIS_VERTICAL;
 	window_submenu_open->axis = AXIS_VERTICAL;
 
-	view_fit_to_size(root_view);
+	view_layout(root_view);
 	print_subviews(root_view, 0);
 }
 
