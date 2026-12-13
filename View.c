@@ -136,7 +136,7 @@ static int get_subviews_count(View *view) {
 	return num_of_subviews;
 }
 
-static void view_fit_width(View *view) {
+void view_fit_width(View *view) {
 	View *current = view->first_child;
 	while (current != NULL) {
 		view_fit_width(current);
@@ -190,7 +190,7 @@ static void view_fit_width(View *view) {
 	}
 }
 
-void view_grow(View *view) {
+void view_grow_width(View *view) {
 	if (view == NULL) { return; }
 
 	switch (view->axis) {
@@ -332,7 +332,7 @@ void view_grow(View *view) {
 
 	View *subv = view->first_child;
 	while (subv) {
-		view_grow(subv);
+		view_grow_width(subv);
 		subv = subv->next_sibling;
 	}
 }

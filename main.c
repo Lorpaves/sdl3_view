@@ -9,7 +9,7 @@ View *root_view;
 
 
 int main(int argc, char **argv) {
-	test_horizontal_grow();
+	test();
 	// root_view = init_root_view();
 	// root_view = view_create("Root");
 	// root_view->axis = AXIS_HORIZONTAL;
