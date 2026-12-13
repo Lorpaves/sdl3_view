@@ -44,7 +44,7 @@ void test_horizontal_grow(void) {
 		view_add_subview(parent, c2);
 		view_add_subview(parent, c3);
 
-   view_grow_width(parent);
+	  view_grow_shrink_width(parent);
 
     expect_eq("c1 (FIXED)", c1->width, 50.0f);
     expect_eq("c2 (GROW)",  c2->width, 125.0f);
@@ -69,7 +69,7 @@ void test_shrink_basic(void) {
 		view_add_subview(&parent, &c2);
 		view_add_subview(&parent, &c3);
 
-    view_grow_width(&parent);
+    view_grow_shrink_width(&parent);
 
     // c1 先从 150 削到 70，再和 c3 一起平分剩下的 -20
     expect_eq("c1 (FIT shrunk)", c1.width, 60.0f);
@@ -87,7 +87,7 @@ void test_shrink_hit_min_limit(void) {
 		view_add_subview(&parent, &c1);
 		view_add_subview(&parent, &c2);
 
-    view_grow_width(&parent);
+    view_grow_shrink_width(&parent);
 
     // c1 缩到 90 后触底停住，剩下的溢出全由 c2 吃掉（150 - 90 = 60）
     expect_eq("c1 (clamped at min)", c1.width, 90.0f);
@@ -112,7 +112,7 @@ void test_shrink_padding_and_spacing(void) {
 		view_add_subview(&parent, &c2);
 		view_add_subview(&parent, &c3);
 
-    view_grow_width(&parent);
+    view_grow_shrink_width(&parent);
 
     expect_eq("c1", c1.width, 50.0f);
     expect_eq("c2", c2.width, 50.0f);
@@ -136,7 +136,7 @@ void test_shrink_vertical_container(void) {
 		view_add_subview(&parent, &c2);
 		view_add_subview(&parent, &c3);
 
-    view_grow_width(&parent);
+    view_grow_shrink_width(&parent);
 
     expect_eq("c1 (shrunk to available)",    c1.width, 180.0f);
     expect_eq("c2 (clamped by min_width)",   c2.width, 190.0f);
@@ -153,7 +153,7 @@ void test_shrink_all_locked(void) {
 		view_add_subview(&parent, &c1);
 		view_add_subview(&parent, &c2);
 
-    view_grow_width(&parent);
+    view_grow_shrink_width(&parent);
 
     expect_eq("c1 (unchanged)", c1.width, 80.0f);
     expect_eq("c2 (unchanged)", c2.width, 60.0f);

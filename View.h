@@ -64,6 +64,6 @@ void view_insert_subview_left(View *self,  View *subview, View *target_view);
 void view_insert_subview_right(View *self, View *subview, View* target_view);
 
 void view_fit_width(View *view);
-void view_grow_width(View *view);
+void view_grow_shrink_width(View *view);
 void view_layout(View *view);
 

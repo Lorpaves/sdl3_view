@@ -190,7 +190,7 @@ void view_fit_width(View *view) {
 	}
 }
 
-void view_grow_width(View *view) {
+void view_grow_shrink_width(View *view) {
 	if (view == NULL) { return; }
 
 	switch (view->axis) {
@@ -332,7 +332,7 @@ void view_grow_width(View *view) {
 
 	View *subv = view->first_child;
 	while (subv) {
-		view_grow_width(subv);
+		view_grow_shrink_width(subv);
 		subv = subv->next_sibling;
 	}
 }
@@ -340,5 +340,7 @@ void view_grow_width(View *view) {
 void view_layout(View *view) {
 	// 1. calculate each view's fitting size and add to the parent.
 	view_fit_width(view);
+	
+	// 2. grow and shrink subview's width
 	
 }
