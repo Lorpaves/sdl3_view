@@ -1,3 +1,4 @@
 build/
 vendored/
-a.out
+.cache/
+./a.out

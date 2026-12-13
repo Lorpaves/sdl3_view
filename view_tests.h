@@ -42,7 +42,7 @@ void print_subviews(View *view, int indent) {
 				}
 			}
 		}
-		printf("%s (x: %.2f, y: %.2f, width: %.2f, height: %.2f), min width: %.2f, actual min width: %.2f", current->name, current->x, current->y, current->width, current->height, current->min_width, current->actual_min_width);
+		printf("%s (x: %.2f, y: %.2f, width: %.2f, height: %.2f), min width: %.2f, actual min width: %.2f)", current->name, current->x, current->y, current->width, current->height, current->min_width, current->actual_min_width);
 		printf("\n");
 		if (current->first_child != NULL) {
 			print_subviews(current->first_child, indent + 4);
