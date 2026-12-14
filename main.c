@@ -2,7 +2,7 @@
 #include "Button.h"
 #include "Label.h"
 #include "View.h"
-#include "test.h"
+#include "test_view_grow_shrink.h"
 #include "view_tests.h"
 
 View *root_view;

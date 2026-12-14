@@ -1,11 +1,17 @@
 #pragma once
 
 #include <stdio.h>
+#include <SDL3/SDL.h>
 #define AS_VIEW(ptr) __builtin_choose_expr( \
 		__builtin_types_compatible_p(typeof(ptr), View*), \
 		(ptr), \
 		(&(ptr)->base) \
 		)
+
+#define TO_VIEW(ptr, Type) \
+	((Type *)((char *)(ptr) - offsetof(Type, base)))
+
+
 
 
 typedef struct View View ;
@@ -13,7 +19,8 @@ typedef enum ViewType {
 	VIEW_TYPE_VIEW,
 	VIEW_TYPE_BUTTON,
 	VIEW_TYPE_LABEL,
-	VIEW_TYPE_IMAGE
+	VIEW_TYPE_IMAGE,
+	VIEW_TYPE_CUSTOM
 } ViewType;
 typedef enum SizingRule {
 	SIZING_RULE_FIT,
@@ -52,7 +59,8 @@ typedef struct View {
 	SizingRule sizing_rule_horizontal, sizing_rule_vertical;
 	enum Axis axis;
 
-	Size (*fitting_size)(float width, float height);
+	Size (*fitting_size)(View* view, float width, float height);
+	void SDLCALL (* deinit)(View *view);
 
 } View;
 

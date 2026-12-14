@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include "View.h"
 #include "view_tests.h"
+#include "test_label_wrap_lines.h"
 
 void expect_eq(char *name, float actual, float expected) {
 	if (fabsf(actual - expected) > 0.01f) {
@@ -166,4 +167,5 @@ void test(){
 	test_shrink_padding_and_spacing();
 	test_shrink_vertical_container();
 	test_shrink_all_locked();
+	run_wrap_text_tests();
 }

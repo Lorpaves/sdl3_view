@@ -176,7 +176,7 @@ void view_fit_width(View *view) {
 				break;
 		}
 	} else if (view->fitting_size){
-		Size view_size = view->fitting_size(FLT_MAX, FLT_MAX);
+		Size view_size = view->fitting_size(view, FLT_MAX, FLT_MAX);
 		content_width += view_size.width;
 	}
 
@@ -296,6 +296,8 @@ void view_grow_shrink_width(View *view) {
 							float actual_sub = w_sub;
 							actual_sub = maxf(actual_sub, sec_max_subv_width - max_subv_width);
 							actual_sub = maxf(actual_sub, subv->actual_min_width - subv->width);
+							// TODO: maybe need call fitting size tu recalculate actual size? 
+							// No. don't, since shrinkable width is not desided by it's fitting size, we need call it when it grows or shrinks height..
 							subv->width += actual_sub;
 							available_width -= actual_sub;
 						}
@@ -337,10 +339,12 @@ void view_grow_shrink_width(View *view) {
 	}
 }
 
+
 void view_layout(View *view) {
 	// 1. calculate each view's fitting size and add to the parent.
 	view_fit_width(view);
 	
 	// 2. grow and shrink subview's width
+	view_grow_shrink_width(view);
 	
 }
