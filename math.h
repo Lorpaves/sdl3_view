@@ -1,10 +1,4 @@
 #pragma once
 
-
-
-float minf(float x, float y) {
-	return (x < y ? x : y);
-}
-float maxf(float x, float y) {
-	return (x > y ? x : y);
-}
+float minf(float x, float y);
+float maxf(float x, float y);

@@ -1,9 +1,10 @@
 #include "View.h"
+#include "Label.h"
 #include "math.h"
-//#include <cmath>
-//#include <cstddef>
+#include "utils.h"
 #include <float.h>
 #include <math.h>
+#include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -175,9 +176,15 @@ void view_fit_width(View *view) {
 				}
 				break;
 		}
-	} else if (view->fitting_size){
-		Size view_size = view->fitting_size(view, FLT_MAX, FLT_MAX);
-		content_width += view_size.width;
+	} else {
+		Label *lb = TO_VIEW(view, Label);
+		if (lb) {
+			content_min_width = label_get_min_width(lb);
+		}
+		if (view->fitting_size) {
+				Size view_size = view->fitting_size(view, FLT_MAX, FLT_MAX);
+				content_width += view_size.width;
+		}
 	}
 
 	float padding_horizontal = view->padding.left + view->padding.right;
@@ -187,6 +194,7 @@ void view_fit_width(View *view) {
 	view->width = maxf(view->actual_min_width, content_width);
 	if (view->max_width> 0) {
 		view->width = minf(view->width, view->max_width);
+		view->actual_min_width = minf(view->max_width, view->actual_min_width);
 	}
 }
 

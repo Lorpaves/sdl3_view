@@ -9,5 +9,7 @@ add_executable(
 	Button.c 
 	Label.c
 	View.c
+	utils.c
+	math.c
 )
 target_link_libraries(app PRIVATE SDL3::SDL3 SDL3_ttf::SDL3_ttf)

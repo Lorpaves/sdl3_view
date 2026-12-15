@@ -1,21 +1,13 @@
 #pragma once
 
 #include <assert.h>
-#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include "View.h"
 #include "view_tests.h"
 #include "test_label_wrap_lines.h"
+#include "utils.h"
 
-void expect_eq(char *name, float actual, float expected) {
-	if (fabsf(actual - expected) > 0.01f) {
-			printf("❌ FAIL [%s]: got %.2f, expected %.2f\n", name, actual, expected);
-			assert(0);
-	} else {
-			printf("✅ PASS [%s]: %.2f\n", name, actual);
-	}
-}
 // 用例 1：横向 Grow（测试“倒水”拉平 + 忽略 FIXED）
 void test_horizontal_grow(void) {
     printf("\n--- Test 1: Horizontal Grow ---\n");
@@ -158,14 +150,4 @@ void test_shrink_all_locked(void) {
 
     expect_eq("c1 (unchanged)", c1.width, 80.0f);
     expect_eq("c2 (unchanged)", c2.width, 60.0f);
-}
-
-void test(){
-	test_horizontal_grow();
-	test_shrink_basic();
-	test_shrink_hit_min_limit();
-	test_shrink_padding_and_spacing();
-	test_shrink_vertical_container();
-	test_shrink_all_locked();
-	run_wrap_text_tests();
 }

@@ -2,17 +2,6 @@
 
 #include <stdio.h>
 #include <SDL3/SDL.h>
-#define AS_VIEW(ptr) __builtin_choose_expr( \
-		__builtin_types_compatible_p(typeof(ptr), View*), \
-		(ptr), \
-		(&(ptr)->base) \
-		)
-
-#define TO_VIEW(ptr, Type) \
-	((Type *)((char *)(ptr) - offsetof(Type, base)))
-
-
-
 
 typedef struct View View ;
 typedef enum ViewType {
