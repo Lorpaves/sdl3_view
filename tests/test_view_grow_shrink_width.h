@@ -3,10 +3,10 @@
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include "View.h"
+#include "../View.h"
 #include "view_tests.h"
 #include "test_label_wrap_lines.h"
-#include "utils.h"
+#include "../utils.h"
 
 // 用例 1：横向 Grow（测试“倒水”拉平 + 忽略 FIXED）
 void test_horizontal_grow_width(void) {

@@ -1,6 +1,6 @@
 #pragma once
-#include "utils.h"
-#include "Label.h"
+#include "../utils.h"
+#include "../Label.h"
 #include <assert.h>
 
 

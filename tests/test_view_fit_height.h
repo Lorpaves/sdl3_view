@@ -1,6 +1,6 @@
 #pragma once
 
-#include "View.h"
+#include "../View.h"
 #include <math.h>
 
 static bool float_eq(float a, float b) {

@@ -1,6 +1,6 @@
 #include <assert.h>
 #include <stdio.h>
-#include "Label.h"
+#include "../Label.h"
 #include <math.h>
 #include <SDL3_ttf/SDL_ttf.h>
 #include <stdlib.h>

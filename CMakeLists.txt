@@ -3,8 +3,11 @@ project(app)
 find_package(SDL3 REQUIRED)
 find_package(SDL3_ttf REQUIRED)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+
 add_executable(
 	app 
+	tests/tests.h
 	main.c
 	Button.c 
 	Label.c
