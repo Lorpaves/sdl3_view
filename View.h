@@ -42,13 +42,16 @@ typedef struct View {
 	float x, y;
 	float width, height;
 	float min_width, max_width;
+	float min_height, max_height;
 	float actual_min_width, actual_min_height;
 	float spacing;
 	EdgeInset padding;
 	SizingRule sizing_rule_horizontal, sizing_rule_vertical;
 	enum Axis axis;
 
-	Size (*fitting_size)(View* view, float width, float height);
+	Size SDLCALL (*fitting_size)(View* view, float width, float height);
+	float SDLCALL (*get_min_width)(View *view);
+	float SDLCALL (*get_min_height)(View *view);
 	void SDLCALL (* deinit)(View *view);
 
 } View;
@@ -62,5 +65,7 @@ void view_insert_subview_right(View *self, View *subview, View* target_view);
 
 void view_fit_width(View *view);
 void view_grow_shrink_width(View *view);
+void view_fit_height(View *view);
+void view_grow_shrink_height(View *view);
 void view_layout(View *view);
 

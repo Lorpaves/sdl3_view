@@ -2,6 +2,7 @@
 #include "Label.h"
 #include "math.h"
 #include "utils.h"
+#include <_stdio.h>
 #include <float.h>
 #include <math.h>
 #include <stddef.h>
@@ -154,7 +155,11 @@ void view_fit_width(View *view) {
 
 	View *subview= view->first_child;
 	int child_count;
-	if (subview) {
+	if (view->fitting_size) {
+		Size view_size = view->fitting_size(view, FLT_MAX, FLT_MAX);
+		content_width += view_size.width;
+		content_min_width += view_size.width;
+	} else if (subview) {
 		switch (view->axis) {
 			case AXIS_HORIZONTAL: 
 				child_count = 0;
@@ -176,17 +181,13 @@ void view_fit_width(View *view) {
 				}
 				break;
 		}
-	} else {
-		Label *lb = TO_VIEW(view, Label);
-		if (lb) {
-			content_min_width = label_get_min_width(lb);
-		}
-		if (view->fitting_size) {
-				Size view_size = view->fitting_size(view, FLT_MAX, FLT_MAX);
-				content_width += view_size.width;
-		}
+	} 
+	
+	// if it's a label, it needs to have a min width.
+	// NEW: to expand view's capbility, I add this min width function to each view.
+	if (view->get_min_width) {
+		content_min_width = view->get_min_width(view);
 	}
-
 	float padding_horizontal = view->padding.left + view->padding.right;
 	content_width += padding_horizontal;
 	content_min_width += padding_horizontal;
@@ -347,6 +348,227 @@ void view_grow_shrink_width(View *view) {
 	}
 }
 
+void view_fit_height(View *view) {
+	
+	if (view == NULL) { return; }
+	// from bottom to top;
+	View *subv =  view->first_child;
+	while (subv) {
+		view_fit_height(subv);
+		subv = subv->next_sibling;
+	}
+	
+	if (view ->sizing_rule_vertical == SIZING_RULE_FIXED) {
+		view->actual_min_height = view->height;
+		return;
+	} 
+	// calculate view's content height and min content height
+	float content_height = 0;
+	float content_min_height = 0;
+	if (view->fitting_size) {
+			// this is the only view and we need call fit size;
+			Size fitting_size = view->fitting_size(
+					view, 
+					maxf(0, view->width - view->padding.left - view->padding.right), 
+					FLT_MAX
+			);
+			content_height = fitting_size.height;
+			content_min_height = fitting_size.height;
+	} else {
+		switch (view->axis) {
+			case AXIS_HORIZONTAL:
+				// horizontal layout 
+				{
+					View *current = view->first_child;
+					while (current) {
+						content_height = maxf(current->height, content_height);
+						content_min_height = maxf(current->actual_min_height, content_min_height);
+						current = current->next_sibling;
+					}
+					break;
+				}
+			case AXIS_VERTICAL:
+				// vertical layout
+				{
+					View *current = view->first_child;
+					int child_count = 0;
+					while (current) {
+						content_height += current->height;
+						content_min_height += current->actual_min_height;
+						current = current->next_sibling;
+						child_count += 1;
+					}
+					if (child_count > 0) {
+						float extra_height = (float)(child_count - 1) * view->spacing;
+						content_height += extra_height;
+						content_min_height += extra_height;
+					}
+					break;
+				}
+		}
+	}
+	if (view->get_min_height) {
+		content_min_height = view->get_min_height(view);
+	}
+	content_height += (view->padding.top + view->padding.bottom);
+	content_min_height += (view->padding.top + view->padding.bottom);
+
+	view->actual_min_height= maxf(content_min_height, view->min_height);
+	view->height = maxf(content_height, view->actual_min_height);
+
+	if (view->max_height > 0) {
+		view->height = minf(view->height, view->max_height);
+		view->actual_min_height = minf(view->max_height, view->actual_min_height);
+	}
+}
+
+void view_grow_shrink_height(View *view) {
+
+	// 1. find subview to grow 
+	
+	switch (view->axis) {
+		case AXIS_HORIZONTAL:
+			{
+				View *subv = view->first_child;
+				if (subv == NULL) { return; }
+				// ::GROW::
+				float available_height = maxf(0, view->height - view->padding.top - view->padding.bottom);
+
+				while (subv) {
+					if (subv->sizing_rule_vertical == SIZING_RULE_GROW) {
+						subv->height = available_height;
+						subv->height = maxf(subv->height, subv->actual_min_height);
+						if (subv->max_height > 0) {
+							subv->height = minf(subv->height, subv->max_height);
+						}
+					}
+					subv = subv->next_sibling;
+				}
+
+				// ::SHRINK::
+
+				subv = view->first_child;
+				while (subv) {
+					if (subv->height > available_height) {
+						subv->height = maxf(available_height, subv->actual_min_height);
+						if (subv->max_height > 0) {
+							subv->height = minf(subv->max_height, subv->height);
+						}
+					}
+					subv = subv->next_sibling;
+				}
+				
+				break; 
+			}
+		case AXIS_VERTICAL:
+			{
+
+				View *subv = view->first_child;
+				if (subv == NULL) {
+					return;
+				}
+				float available_height = maxf(0, view->height - view->padding.top - view->padding.bottom);
+				// ::GROW::
+				int subv_count = 0;
+				while (subv) {
+					available_height -= subv->height;
+					subv_count += 1;
+					subv = subv->next_sibling;
+				}
+
+				available_height -= (float)(subv_count - 1) * view->spacing;
+				while (available_height > 0.01f) {
+					// find min height and second min height 
+					float min_height = FLT_MAX;
+					float sec_height = FLT_MAX;
+					int min_count = 0;
+					subv = view->first_child;
+					while (subv) {
+						if (subv->sizing_rule_vertical == SIZING_RULE_GROW && (subv->max_height <= 0 || (subv->height < subv->max_height - 0.01f))) {
+							if (subv->height < min_height - 0.01f) {
+								sec_height = min_height;
+								min_height = subv->height;
+								min_count = 1;
+							} else if (subv->height > (min_height + 0.01f)) {
+								sec_height = minf(subv->height, sec_height);
+							} else if (fabsf(subv->height - min_height) <= 0.01f) {
+								min_count += 1;
+							}
+						} 
+						
+						subv = subv->next_sibling;
+					}
+
+					if (min_count == 0) {
+						break;
+					}
+
+					// add to the min height subview
+					subv = view->first_child;
+					float height_add = minf(sec_height - min_height, available_height / (float)min_count);
+					while (subv) {
+						if (subv->sizing_rule_vertical == SIZING_RULE_GROW) {
+							if (fabsf(subv->height - min_height) <= 0.01f) {
+								float prev_height = subv->height;
+								subv->height += height_add;
+								subv->height = maxf(subv->actual_min_height, subv->height);
+								if (subv->max_height > 0) {
+									subv->height = minf(subv->max_height, subv->height);
+								}
+								available_height -= (subv->height - prev_height);
+							}
+						}
+
+						subv = subv->next_sibling;
+					}
+				}
+				// ::SHRINK::
+
+				while (available_height < -0.01f) {
+					// 2. find max height and second max height to shrink
+					subv = view->first_child;
+					int max_count = 0;
+					float max_height = 0;
+					float sec_max_height = 0;
+					while (subv) {
+						if (subv->height > subv->actual_min_height + 0.01f) {
+							if (subv->height > max_height + 0.01f) {
+								sec_max_height = max_height;
+								max_height = subv->height;
+								max_count = 1;
+							} else if (fabsf(subv->height - max_height) <= 0.01f) {
+								max_count += 1;
+							} else {
+								sec_max_height = maxf(sec_max_height, subv->height);
+							}
+						}
+						subv = subv->next_sibling;
+					}
+					if (max_count == 0) { break; }
+					
+					float w_sub = (max_height - sec_max_height);
+					w_sub = minf(w_sub, -available_height / (float)max_count);
+					subv = view->first_child;
+					while (subv) {
+						if (fabsf(subv->height - max_height) <= 0.01f) {
+							float prev_height = subv->height;
+							subv->height -= w_sub;
+							subv->height = maxf(subv->actual_min_height, subv->height);
+							available_height -= (subv->height - prev_height);
+						}
+						subv = subv->next_sibling;
+					}
+				}
+				break;
+			}
+	}
+	View *subv = view->first_child;
+	while (subv) {
+		view_grow_shrink_height(subv);
+		subv = subv->next_sibling;
+	}
+}
+
 
 void view_layout(View *view) {
 	// 1. calculate each view's fitting size and add to the parent.
@@ -354,5 +576,16 @@ void view_layout(View *view) {
 	
 	// 2. grow and shrink subview's width
 	view_grow_shrink_width(view);
+
+	// 3. wrap lines if it's a label 
+	if (TO_VIEW(view, Label))  {
+		Label *lb = TO_VIEW(view, Label);
+		label_wrap_lines(lb, lb->base.width);
+	}
 	
+	// 4. calculate each view's height and add to the parent.
+	view_fit_height(view);
+
+	// 5. grow and shrink subview's height;
+	view_grow_shrink_height(view);
 }

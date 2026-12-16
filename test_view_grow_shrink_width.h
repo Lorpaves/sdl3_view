@@ -9,7 +9,7 @@
 #include "utils.h"
 
 // 用例 1：横向 Grow（测试“倒水”拉平 + 忽略 FIXED）
-void test_horizontal_grow(void) {
+void test_horizontal_grow_width(void) {
     printf("\n--- Test 1: Horizontal Grow ---\n");
 		View *parent = view_create("Parent");
 		parent->axis = AXIS_HORIZONTAL;

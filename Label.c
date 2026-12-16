@@ -154,6 +154,14 @@ void label_wrap_lines(Label* label, float width) {
 
 }
 
+static float view_get_min_width(View* view) {
+	Label *label = TO_VIEW(view, Label);
+	if (label) {
+		return label_get_min_width(label);
+	}
+	return 0;
+}
+
 Label *label_init(char *name, char *text) {
 
 	Label *label = calloc(1, sizeof(Label));
@@ -162,6 +170,7 @@ Label *label_init(char *name, char *text) {
 
 	label->text = text;
 	view_init(&label->base, name);
+	label->base.get_min_width = view_get_min_width;
 	label->base.sizing_rule_horizontal = SIZING_RULE_FIT;
 	label->base.fitting_size = fitting_size;
 	label->max_lines = 1;
